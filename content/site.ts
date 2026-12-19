@@ -109,7 +109,7 @@ export const site = {
     { platform: "CodeChef", rank: "4★", rating: "1872", note: "max", href: "https://www.codechef.com/users/onebased" },
   ],
   bestFinishes: [
-    { rank: "#245", field: "of 26,800+", contest: "LeetCode Biweekly 142" },
+    { rank: "#245", field: "of 31,500+", contest: "LeetCode Weekly 459", href: "https://leetcode.com/contest/weekly-contest-459/ranking/10/?region=global_v2" },
     { rank: "#329", field: "of 18,500+", contest: "Codeforces Round 1119 (Div. 3)", href: "https://codeforces.com/contest/2259/standings/participant/245926833#p245926833" },
   ] as { rank: string; field: string; contest: string; href?: string }[],
 
