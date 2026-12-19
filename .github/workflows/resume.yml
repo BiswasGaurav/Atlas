@@ -1,0 +1,45 @@
+# Builds resume/resume.tex into the PDF the website serves.
+# Edit resume/resume.tex, push, and the live site updates by itself.
+name: Build résumé
+
+on:
+  push:
+    branches: [main]
+    paths: ["resume/**"]
+  workflow_dispatch: # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Safety net: this repo is public, so never publish a phone number.
+      - name: Check for a phone number
+        run: |
+          if grep -nE 'faPhone|\+91|[0-9]{5}[ -]?[0-9]{5}' resume/resume.tex; then
+            echo "::error::resume.tex looks like it contains a phone number. Remove it before pushing."
+            exit 1
+          fi
+
+      - name: Compile LaTeX
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: resume.tex
+          working_directory: resume
+
+      - name: Publish the PDF to the website
+        run: |
+          cp resume/resume.pdf public/Gaurav_Biswas_Resume.pdf
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/Gaurav_Biswas_Resume.pdf
+          if git diff --cached --quiet; then
+            echo "PDF unchanged, nothing to publish."
+          else
+            git commit -m "Rebuild résumé PDF"
+            git push
+          fi

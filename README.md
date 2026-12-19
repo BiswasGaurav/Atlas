@@ -88,6 +88,9 @@ content/
 public/
   images/               Profile photo and project screenshots
   Gaurav_Biswas_Resume.pdf
+resume/
+  resume.tex            Résumé source (built into the PDF automatically)
+assets/                 Original photos
 docs/                   Screenshots used in this README
 ```
 
@@ -96,6 +99,10 @@ docs/                   Screenshots used in this README
 Open `content/site.ts` and change what you need: name, intro, projects, experience, skills or socials. To add a project, add an entry to `projects` and drop its screenshot in `public/images/projects/`. Its page at `/work/<slug>` is created automatically.
 
 See [GUIDE.md](GUIDE.md) for a field-by-field walkthrough.
+
+## Updating the résumé
+
+The résumé's LaTeX source lives in [`resume/resume.tex`](resume/resume.tex). Edit it and push: a GitHub Action ([`.github/workflows/resume.yml`](.github/workflows/resume.yml)) compiles it, saves the PDF as `public/Gaurav_Biswas_Resume.pdf` and commits it, and Vercel redeploys the site. The action refuses to publish if the file contains a phone number.
 
 ## Deploying
 

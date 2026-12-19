@@ -12,3 +12,11 @@ next-env.d.ts
 .vercel
 .DS_Store
 *.log
+
+# LaTeX build files (the résumé PDF is built by GitHub Actions)
+resume/*.pdf
+resume/*.aux
+resume/*.out
+resume/*.fls
+resume/*.fdb_latexmk
+resume/*.synctex.gz
