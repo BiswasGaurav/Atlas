@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+next-env.d.ts
+*.tsbuildinfo
+
+# secrets and local env
+.env
+.env*
+
+# deploy + OS clutter
+.vercel
+.DS_Store
+*.log
