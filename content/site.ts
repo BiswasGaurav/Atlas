@@ -32,8 +32,14 @@ export type Project = {
   tint: string;
   /** Optional links. Delete any you don't have. */
   links?: { live?: string; code?: string; caseStudy?: string };
-  /** Paragraphs shown on the project's own page. */
+  /** Optional: the problem this project solves, shown first on its page. */
+  problem?: string;
+  /** Paragraphs shown on the project's own page ("What I built"). */
   description: string[];
+  /** Optional: the hardest part and how you solved it. Interviewers love this. */
+  challenge?: string;
+  /** Optional: a simple architecture diagram, drawn as columns left to right. */
+  architecture?: { label: string; items: string[] }[];
   /** Short bullet points: results, numbers, what you're proud of. */
   highlights?: string[];
   /** Extra screenshots for the project page (paths inside /public). */
@@ -102,6 +108,10 @@ export const site = {
     { platform: "LeetCode", rank: "Guardian", rating: "2128", note: "top 1.32%", href: "https://leetcode.com/u/GauravBiswas/" },
     { platform: "CodeChef", rank: "4★", rating: "1872", note: "max", href: "https://www.codechef.com/users/onebased" },
   ],
+  bestFinishes: [
+    { rank: "#245", field: "of 26,800+", contest: "LeetCode Biweekly 142" },
+    { rank: "#329", field: "of 18,500+", contest: "Codeforces Round 1119 (Div. 3)", href: "https://codeforces.com/contest/2259/standings/participant/245926833#p245926833" },
+  ] as { rank: string; field: string; contest: string; href?: string }[],
 
   experience: [
     // Newest first. Copy a { ... }, block to add more.
@@ -110,7 +120,7 @@ export const site = {
       role: "Software Development Engineer",
       company: "Neurealm, Pune",
       description:
-        "Building a multi-agent AI system that scans code with Trivy, Grype and OWASP checks, then patches the vulnerabilities on its own. Also made an AI test generator that turns manual test cases into self-healing Playwright suites, so nobody has to write them by hand.",
+        "Building a multi-agent AI system that scans code with Trivy, Grype and OWASP checks, then patches the vulnerabilities on its own: 200+ CVEs fixed across 30 repositories, with agents running 10 fixes in parallel. Also built an AI test generator that turns manual test cases into self-healing Playwright suites, cutting test-writing time by about 70%.",
     },
     {
       period: "Jul 2023 - Feb 2024",
@@ -167,6 +177,16 @@ export const site = {
       gallery: ["/images/projects/chaos-architect-1.jpg", "/images/projects/chaos-architect-2.jpg", "/images/projects/chaos-architect-3.jpg"],
       tint: "#c9b8a3",
       links: { live: "https://chaos-architect.netlify.app/", code: "https://github.com/BiswasGaurav/chaos-architect" },
+      problem:
+        "Most outages aren't a bug in one service. They're a cache that falls over and takes the database with it, or a slow API that quietly backs up everything upstream. Teams usually discover these chains in production, at 3am.",
+      challenge:
+        "Making failure spread realistically without it turning into random noise was the hard bit. I modelled the system as a graph and ran the chaos as discrete ticks, so each step depends only on the one before: load spills from a dead node to its neighbours and retries amplify traffic. The same scenario always plays out the same way, which is what makes 'apply a fix, re-run, compare' actually meaningful.",
+      architecture: [
+        { label: "Frontend", items: ["Next.js + React Flow canvas", "Zustand state", "Live telemetry view"] },
+        { label: "API", items: ["FastAPI (REST)", "Server-sent events", "OpenAPI-generated types"] },
+        { label: "Engine", items: ["Chaos simulator (8 ticks)", "NetworkX graph analyzer", "Red-team agent + offline fallback"] },
+        { label: "Storage", items: ["SQLModel database", "Saved designs & reports"] },
+      ],
       description: [
         "Most systems only find out where they're fragile when real users are already watching. ChaosArchitect lets you find out first. Drop in a docker-compose.yml or sketch your stack on a canvas, pull the plug on something, and watch the failure ripple through every service.",
         "Under the hood, a discrete-event engine plays out the cascade tick by tick: cache stampedes, hanging synchronous calls, rate limiters shedding traffic and costs quietly multiplying. A graph analyzer built on NetworkX flags single points of failure, and a red-team agent writes adversarial attack chains, then proposes patches you can verify before anything ships.",
@@ -190,6 +210,10 @@ export const site = {
       coverFocus: "center 100%",
       tint: "#a3abb9",
       links: { live: "https://loyalnet.streamlit.app/", code: "https://github.com/BiswasGaurav/LoyalNet" },
+      problem:
+        "Banks spend far more winning a new customer than keeping an existing one, but by the time someone closes their account it's too late. The question: do the warning signs already show up in data the bank has?",
+      challenge:
+        "It wasn't the network, it was consistency. A model trained on encoded, scaled data gives nonsense if live inputs are prepared even slightly differently. I saved the exact fitted encoders and scaler alongside the model, so the app transforms every new customer precisely the way training did.",
       description: [
         "Banks lose customers quietly. LoyalNet tries to hear it coming: it learns from 10,000 real banking records (credit score, age, balance, tenure, products, activity) and predicts how likely a customer is to churn.",
         "The data gets proper preprocessing first: gender is label-encoded, geography one-hot encoded and every feature standardized, with the fitted encoders and scaler saved so predictions see exactly what training saw. A small 64-32-1 feed-forward network does the rest, trained with Adam, early stopping and TensorBoard logging. A Streamlit app wraps it all into a form where you enter a customer and get a churn probability back.",
@@ -212,6 +236,10 @@ export const site = {
       gallery: ["/images/projects/assembly-translator-1.jpg"],
       tint: "#a3b3a5",
       links: { code: "https://github.com/BiswasGaurav/Assembly-Language-Translator" },
+      problem:
+        "Most developers never see what happens between assembly and machine code. I wanted to build that layer myself, from labels to opcodes, and then actually run the result.",
+      challenge:
+        "Forward references: an instruction can jump to a label that hasn't been defined yet. A two-pass design solves it. The first pass only builds the symbol table and tracks literals; the second emits code once every address is known. Keeping the passes in separate modules also made the error messages precise, down to unused labels and a missing HALT.",
       description: [
         "A love letter to the layer most developers never touch. The assembler reads assembly source and translates it into machine code in two passes: the first resolves every label and literal, the second emits the actual instructions.",
         "It produces three files for every program: a detailed listing, an error log and a machine-readable object file. It also warns about the small mistakes humans make, like labels declared but never used or a missing HALT. The companion emulator loads that object file and runs it, with memory dumps before and after execution and a step-by-step trace mode.",
@@ -234,6 +262,10 @@ export const site = {
       gallery: ["/images/projects/web-editor-1.jpg"],
       tint: "#b9a3ab",
       links: { live: "https://biswasgaurav.github.io/WebEditor/", code: "https://github.com/BiswasGaurav/WebEditor" },
+      problem:
+        "I wanted a CodePen-style playground I fully understood: type HTML, CSS and JavaScript, see the result instantly, and never let a broken script take down the editor itself.",
+      challenge:
+        "The live preview. Re-rendering on every keystroke made typing stutter, and running user code inside the main page is a security hole. So the output runs in a sandboxed iframe built from the three editors, and updates are debounced by a second, so the preview waits until you pause.",
       description: [
         "Write HTML, CSS and JavaScript in three side-by-side editors and see the result render live underneath, no setup, no refresh button.",
         "The output runs inside a sandboxed iframe so your experiments can't break the editor around them, and updates are debounced so the preview waits until you pause typing instead of re-rendering on every keystroke.",
@@ -248,7 +280,7 @@ export const site = {
   // ── Contact ──────────────────────────────────────────────
   email: "biswasgaurav.work@gmail.com",
   /** Path inside /public, e.g. "/resume.pdf". null hides the button. */
-  resume: null as string | null,
+  resume: "/Gaurav_Biswas_Resume.pdf" as string | null,
   socials: [
     { label: "GitHub", href: "https://github.com/BiswasGaurav" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/biswasgaurav/" },

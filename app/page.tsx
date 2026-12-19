@@ -22,6 +22,11 @@ export default function Home() {
             )}
             <p className="hero-meta"><span className="label">Role</span>{site.role}</p>
             <p className="hero-meta"><span className="label">Based in</span>{site.location}</p>
+            {site.resume && (
+              <a href={site.resume} target="_blank" rel="noreferrer" className="resume-btn">
+                <span>Résumé</span><span className="resume-btn-icon" aria-hidden="true">↓</span>
+              </a>
+            )}
           </div>
         </div>
 
@@ -69,8 +74,14 @@ export default function Home() {
             {site.profiles.length > 0 && (
               <Reveal className="cp" delay={120}>
                 <div className="cp-head">
-                  <h3 className="label">Coding profiles</h3>
-                  <span className="cp-solved"><strong>{site.problemsSolved}</strong> problems solved</span>
+                  <div>
+                    <span className="label">Coding profiles</span>
+                    <h3 className="cp-title">Competitive <em>programming</em></h3>
+                  </div>
+                  <div className="cp-solved">
+                    <strong>{site.problemsSolved}</strong>
+                    <span>problems solved</span>
+                  </div>
                 </div>
                 <ul className="cp-list">
                   {site.profiles.map((c) => (
@@ -84,6 +95,27 @@ export default function Home() {
                     </li>
                   ))}
                 </ul>
+                {site.bestFinishes.length > 0 && (
+                  <div className="cp-best">
+                    <span className="label">Best contest finishes</span>
+                    <ul>
+                      {site.bestFinishes.map((f) => {
+                        const body = (
+                          <>
+                            <strong>{f.rank}</strong>
+                            <span className="cp-best-field">{f.field}</span>
+                            <span className="cp-best-contest">{f.contest}</span>
+                          </>
+                        );
+                        return (
+                          <li key={f.contest}>
+                            {f.href ? <a href={f.href} target="_blank" rel="noreferrer">{body}</a> : <div>{body}</div>}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                )}
               </Reveal>
             )}
           </div>

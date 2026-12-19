@@ -14,7 +14,7 @@ export default function Preloader() {
     const html = document.documentElement;
     if (html.classList.contains("no-loader")) { setGone(true); return; }
 
-    const duration = 1700;
+    const duration = 850;
     const start = performance.now();
     let raf = 0;
     const ease = (t: number) => 1 - Math.pow(1 - t, 3);

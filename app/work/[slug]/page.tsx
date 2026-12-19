@@ -84,17 +84,54 @@ export default async function ProjectPage({ params }: Props) {
         </div>
       </Reveal>
 
-      <section className="wrap p-body">
-        <div className="p-body-label"><h2 className="label">Overview</h2></div>
-        <Reveal className="p-body-text">
-          {p.description.map((d, i) => <p key={i}>{d}</p>)}
-          {p.highlights && p.highlights.length > 0 && (
-            <ol className="p-highlights">
-              {p.highlights.map((h) => <li key={h}>{h}</li>)}
-            </ol>
-          )}
-        </Reveal>
-      </section>
+      <div className="wrap p-story">
+        {p.problem && (
+          <section className="p-body">
+            <div className="p-body-label"><span className="p-step">01</span><h2 className="label">The problem</h2></div>
+            <Reveal className="p-body-text"><p>{p.problem}</p></Reveal>
+          </section>
+        )}
+
+        <section className="p-body">
+          <div className="p-body-label"><span className="p-step">{p.problem ? "02" : "01"}</span><h2 className="label">What I built</h2></div>
+          <Reveal className="p-body-text">
+            {p.description.map((d, i) => <p key={i}>{d}</p>)}
+          </Reveal>
+        </section>
+
+        {p.architecture && p.architecture.length > 0 && (
+          <Reveal className="arch" aria-label="Architecture diagram">
+            {p.architecture.map((col, i) => (
+              <div key={col.label} className="arch-col">
+                <span className="label arch-label">{col.label}</span>
+                <ul>{col.items.map((it) => <li key={it}>{it}</li>)}</ul>
+                {i < p.architecture!.length - 1 && <span className="arch-arrow" aria-hidden="true" />}
+              </div>
+            ))}
+          </Reveal>
+        )}
+
+        {p.challenge && (
+          <section className="p-body">
+            <div className="p-body-label"><span className="p-step">{p.problem ? "03" : "02"}</span><h2 className="label">The tricky part</h2></div>
+            <Reveal className="p-body-text"><p>{p.challenge}</p></Reveal>
+          </section>
+        )}
+
+        {p.highlights && p.highlights.length > 0 && (
+          <section className="p-body">
+            <div className="p-body-label">
+              <span className="p-step">{String(1 + (p.problem ? 1 : 0) + 1 + (p.challenge ? 1 : 0)).padStart(2, "0")}</span>
+              <h2 className="label">The result</h2>
+            </div>
+            <Reveal className="p-body-text">
+              <ol className="p-highlights">
+                {p.highlights.map((h) => <li key={h}>{h}</li>)}
+              </ol>
+            </Reveal>
+          </section>
+        )}
+      </div>
 
       {p.gallery && p.gallery.length > 0 && (
         <section className="wrap gallery">
