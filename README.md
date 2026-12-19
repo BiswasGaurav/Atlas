@@ -6,8 +6,7 @@
 
 *I turn hard problems into simple, reliable software.*
 
-<!-- Replace with the real address after deploying -->
-**Live site: coming soon** · [LinkedIn](https://www.linkedin.com/in/biswasgaurav/) · [Résumé](public/Gaurav_Biswas_Resume.pdf)
+**[Live site → gauravbiswas.vercel.app](https://gauravbiswas.vercel.app)** · [LinkedIn](https://www.linkedin.com/in/biswasgaurav/) · [Résumé](public/Gaurav_Biswas_Resume.pdf)
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
@@ -100,7 +99,7 @@ See [GUIDE.md](GUIDE.md) for a field-by-field walkthrough.
 
 ## Deploying
 
-The site is fully static and deploys to [Vercel](https://vercel.com) with zero configuration: import the repository and press **Deploy**. After it's live, set `url` in `content/site.ts` to the real address, so link previews and the sitemap point to the right place.
+Deployed on [Vercel](https://vercel.com) at **[gauravbiswas.vercel.app](https://gauravbiswas.vercel.app)**. Every push to `main` redeploys automatically. The site is fully static, so no configuration is needed; if you fork it, set `url` in `content/site.ts` to your own address so link previews and the sitemap point to the right place.
 
 ## Contact
 

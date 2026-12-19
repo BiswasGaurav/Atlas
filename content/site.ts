@@ -65,7 +65,7 @@ export const site = {
   /** IANA timezone, drives the live clock in the header. */
   timezone: "Asia/Kolkata",
   /** Your final website address (used for SEO & link previews). */
-  url: "https://example.com", // TODO
+  url: "https://gauravbiswas.vercel.app",
 
   // ── Hero ──────────────────────────────────────────────────
   /**
