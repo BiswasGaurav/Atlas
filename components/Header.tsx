@@ -12,6 +12,7 @@ export default function Header() {
         <nav className="nav" aria-label="Main">
           <RollLink href="/#work">Work</RollLink>
           <RollLink href="/#about">About</RollLink>
+          <RollLink href="/notes">Notes</RollLink>
           <RollLink href="/#contact">Contact</RollLink>
         </nav>
       </div>

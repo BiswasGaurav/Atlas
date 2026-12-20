@@ -7,7 +7,10 @@ import ScrollText from "@/components/ScrollText";
 import StackCards from "@/components/StackCards";
 import Media from "@/components/Media";
 import Sparkline from "@/components/Sparkline";
-import { getProfiles } from "@/lib/cp";
+import { getProfiles, totalSolved } from "@/lib/cp";
+import { getNotes } from "@/lib/notes";
+import NoteList from "@/components/NoteList";
+import Link from "next/link";
 
 // Rebuild this page at most once a day so the coding stats stay current.
 export const revalidate = 86400;
@@ -15,6 +18,7 @@ export const revalidate = 86400;
 export default async function Home() {
   const profiles = await getProfiles();
   const anyLive = profiles.some((p) => p.live);
+  const notes = getNotes();
 
   return (
     <>
@@ -90,7 +94,7 @@ export default async function Home() {
                     <h3 className="cp-title">Competitive <em>programming</em></h3>
                   </div>
                   <div className="cp-solved">
-                    <strong>{site.problemsSolved}</strong>
+                    <strong>{totalSolved(profiles)}</strong>
                     <span>problems solved</span>
                   </div>
                 </div>
@@ -109,6 +113,15 @@ export default async function Home() {
                     </li>
                   ))}
                 </ul>
+                {site.otherSolved.length > 0 && (
+                  <p className="cp-other">
+                    {site.otherSolved.map((o) => (
+                      <a key={o.platform} href={o.href} target="_blank" rel="noreferrer">
+                        <span>{o.platform}</span> {o.solved} solved <span className="cp-arrow" aria-hidden="true">↗</span>
+                      </a>
+                    ))}
+                  </p>
+                )}
                 {site.bestFinishes.length > 0 && (
                   <div className="cp-best">
                     <span className="label">Best contest finishes</span>
@@ -154,6 +167,17 @@ export default async function Home() {
         <Timeline label="Experience" items={site.experience} />
         <Timeline label="Education" items={site.education} />
       </section>
+
+      {/* ── Notes ── */}
+      {notes.length > 0 && (
+        <section id="notes" className="wrap section notes-section">
+          <div className="section-head">
+            <Reveal as="h2" className="section-title">Notes &amp; <em>writing</em></Reveal>
+            <Reveal delay={100}><Link href="/notes" className="label link">All notes ({notes.length}) →</Link></Reveal>
+          </div>
+          <NoteList notes={notes.slice(0, 3)} />
+        </section>
+      )}
     </>
   );
 }

@@ -130,7 +130,32 @@ Each project is one `{ ... }` block inside `projects: [ ... ]`. Copy a block to 
 - `about`: an array of paragraphs. The first one is shown darker, so make it your strongest.
 - `experience`: newest first. `href` is optional. Delete the whole array contents (`experience: [] as Experience[]`) to hide the section, for example if you're a student and want to lean on projects.
 - `skills`: groups of tools. Rename the groups however you like. Only list what you'd be comfortable being interviewed on.
-- `profiles`: your coding profiles. **Ratings update themselves**: when the site is built (and again at most once a day after that), `lib/cp.ts` pulls your current rank, rating and rating history from Codeforces, LeetCode and CodeChef, using the handle at the end of each `href`. The numbers you type here are only a backup, shown if a platform can't be reached, so keep them roughly current. The small line under each platform name is your rating over time, and the orange dot marks your peak.
+- `profiles`: your coding profiles. **Ratings update themselves**: when the site is built (and again at most once a day after that), `lib/cp.ts` pulls your current rank, rating and rating history from Codeforces, LeetCode and CodeChef, using the handle at the end of each `href`. It also counts your solved problems on each platform for the big "problems solved" number, and adds anything in `otherSolved` (like CSES, which the site can't read by itself, so update that count by hand). The numbers you type here are only a backup, shown if a platform can't be reached, so keep them roughly current. The small line under each platform name is your rating over time, and the orange dot marks your peak.
+
+---
+
+## 4b. Writing a note
+
+Notes are short articles, listed on the home page and at `/notes`. Each one is a plain Markdown file in `content/notes/`.
+
+1. Create a file like `content/notes/my-first-note.md`. The file name becomes the URL: `/notes/my-first-note`.
+2. Start it with this header, then write below it:
+
+```
+---
+title: The title of the note
+date: 2026-12-25
+summary: One or two sentences, shown in lists and link previews.
+---
+
+Your first paragraph...
+```
+
+What you can use in the text: `## Heading`, `### Smaller heading`, `- bullet` and `1. numbered` lists, `> quote`, `**bold**`, `_italic_`, `` `code` ``, `[link text](https://...)` and code blocks fenced with three backticks (add the language after them, e.g. ` ```cpp `).
+
+- Newest notes (by `date`) come first. The home page shows the latest three.
+- Add `draft: true` to the header to hide a note while you're still writing it.
+- Reading time is worked out for you.
 
 ---
 

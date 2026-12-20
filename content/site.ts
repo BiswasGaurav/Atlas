@@ -104,7 +104,15 @@ export const site = {
   ],
 
   /** Competitive programming profiles, shown under your photo. */
-  problemsSolved: "2,400+",
+  /**
+   * Shown only if a platform can't be reached. Normally the total is counted live
+   * from Codeforces, LeetCode and CodeChef, plus the `otherSolved` numbers below.
+   */
+  problemsSolved: "2,800+",
+  /** Platforms the site can't read automatically. Update these counts by hand. */
+  otherSolved: [
+    { platform: "CSES", solved: 113, href: "https://cses.fi/user/234502" },
+  ] as { platform: string; solved: number; href: string }[],
   profiles: [
     { platform: "Codeforces", rank: "Expert", rating: "1611", note: "peak", href: "https://codeforces.com/profile/OneBased" },
     { platform: "LeetCode", rank: "Guardian", rating: "2128", note: "top 1.32%", href: "https://leetcode.com/u/GauravBiswas/" },

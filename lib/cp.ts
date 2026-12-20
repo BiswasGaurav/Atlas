@@ -11,6 +11,8 @@ import { site } from "@/content/site";
 export type LiveProfile = (typeof site.profiles)[number] & {
   /** Rating after each rated contest, oldest first. Empty when offline. */
   history: number[];
+  /** Distinct problems solved on this platform, when known. */
+  solved?: number;
   live: boolean;
 };
 
@@ -23,18 +25,38 @@ const handleOf = (href: string) => href.replace(/\/+$/, "").split("/").pop()!;
 
 const cap = (s: string) => s.replace(/\b\w/g, (c) => c.toUpperCase());
 
+/** Codeforces allows about one API call every 2 seconds, so calls go one at a time with a retry. */
+async function cf(path: string) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const res = await fetch(`https://codeforces.com/api/${path}`, opts()).then((r) => r.json());
+    if (res.status === "OK") return res.result;
+    await new Promise((r) => setTimeout(r, 2100));
+  }
+  throw new Error("codeforces");
+}
+
+/** Every accepted problem, read in pages so each response stays small enough to cache. */
+async function cfSolved(handle: string) {
+  const PAGE = 2000;
+  const solved = new Set<string>();
+  for (let from = 1; ; from += PAGE) {
+    const subs: { verdict?: string; problem: { contestId?: number; name: string; index: string } }[] =
+      await cf(`user.status?handle=${handle}&from=${from}&count=${PAGE}`);
+    for (const s of subs) if (s.verdict === "OK") solved.add(`${s.problem.contestId ?? s.problem.name}-${s.problem.index}`);
+    if (subs.length < PAGE) return solved.size;
+  }
+}
+
 async function codeforces(handle: string) {
-  const [info, rating] = await Promise.all([
-    fetch(`https://codeforces.com/api/user.info?handles=${handle}`, opts()).then((r) => r.json()),
-    fetch(`https://codeforces.com/api/user.rating?handle=${handle}`, opts()).then((r) => r.json()),
-  ]);
-  if (info.status !== "OK" || rating.status !== "OK") throw new Error("codeforces");
-  const u = info.result[0];
+  const u = (await cf(`user.info?handles=${handle}`))[0];
+  const rating = await cf(`user.rating?handle=${handle}`);
+  const solved = await cfSolved(handle);
   return {
     rank: cap(u.maxRank),
     rating: String(u.maxRating),
     note: "peak",
-    history: rating.result.map((c: { newRating: number }) => c.newRating),
+    history: rating.map((c: { newRating: number }) => c.newRating),
+    solved,
   };
 }
 
@@ -42,6 +64,7 @@ async function leetcode(handle: string) {
   const query = `query($u: String!) {
     userContestRanking(username: $u) { rating topPercentage badge { name } }
     userContestRankingHistory(username: $u) { attended rating }
+    matchedUser(username: $u) { submitStatsGlobal { acSubmissionNum { difficulty count } } }
   }`;
   const res = await fetch("https://leetcode.com/graphql", {
     ...opts(),
@@ -58,6 +81,8 @@ async function leetcode(handle: string) {
     history: (res.data.userContestRankingHistory as { attended: boolean; rating: number }[])
       .filter((c) => c.attended)
       .map((c) => Math.round(c.rating)),
+    solved: (res.data.matchedUser?.submitStatsGlobal.acSubmissionNum as { difficulty: string; count: number }[] | undefined)
+      ?.find((d) => d.difficulty === "All")?.count,
   };
 }
 
@@ -74,7 +99,8 @@ async function codechef(handle: string) {
   const max = Math.max(...history);
   // CodeChef stars: 1★ below 1400, then one more star every 200 points up to 7★ at 2500.
   const stars = max >= 2500 ? 7 : max >= 2200 ? 6 : Math.max(1, Math.floor((max - 1000) / 200));
-  return { rank: `${stars}★`, rating: String(max), note: "max", history };
+  const solved = html.match(/Total Problems Solved:\s*(\d+)/);
+  return { rank: `${stars}★`, rating: String(max), note: "max", history, solved: solved ? Number(solved[1]) : undefined };
 }
 
 const sources: Record<string, (handle: string) => Promise<Partial<LiveProfile>>> = {
@@ -97,4 +123,16 @@ export async function getProfiles(): Promise<LiveProfile[]> {
       return { ...p, history: [], live: false };
     })
   );
+}
+
+/**
+ * Total problems solved across all platforms (plus `otherSolved`), rounded down to the hundred ("2,800+").
+ * Uses the typed-in `problemsSolved` from site.ts unless every platform reported a count.
+ */
+export function totalSolved(profiles: LiveProfile[]): string {
+  if (profiles.length === 0 || profiles.some((p) => p.solved === undefined)) return site.problemsSolved;
+  const total =
+    profiles.reduce((sum, p) => sum + (p.solved ?? 0), 0) +
+    site.otherSolved.reduce((sum, o) => sum + o.solved, 0);
+  return `${(Math.floor(total / 100) * 100).toLocaleString("en-US")}+`;
 }
