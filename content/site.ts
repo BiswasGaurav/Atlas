@@ -44,6 +44,8 @@ export type Project = {
   highlights?: string[];
   /** Extra screenshots for the project page (paths inside /public). */
   gallery?: string[];
+  /** Optional interactive demo shown on the project page. "cascade" = the "Pull the plug" failure toy. */
+  demo?: "cascade";
 };
 
 export type Experience = {
@@ -177,6 +179,7 @@ export const site = {
       gallery: ["/images/projects/chaos-architect-1.jpg", "/images/projects/chaos-architect-2.jpg", "/images/projects/chaos-architect-3.jpg"],
       tint: "#c9b8a3",
       links: { live: "https://chaos-architect.netlify.app/", code: "https://github.com/BiswasGaurav/chaos-architect" },
+      demo: "cascade",
       problem:
         "Most outages aren't a bug in one service. They're a cache that falls over and takes the database with it, or a slow API that quietly backs up everything upstream. Teams usually discover these chains in production, at 3am.",
       challenge:

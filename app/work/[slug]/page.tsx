@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { site } from "@/content/site";
 import Media from "@/components/Media";
 import Reveal from "@/components/Reveal";
+import Cascade from "@/components/Cascade";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -110,6 +111,8 @@ export default async function ProjectPage({ params }: Props) {
             ))}
           </Reveal>
         )}
+
+        {p.demo === "cascade" && <Cascade />}
 
         {p.challenge && (
           <section className="p-body">

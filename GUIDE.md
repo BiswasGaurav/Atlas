@@ -130,6 +130,7 @@ Each project is one `{ ... }` block inside `projects: [ ... ]`. Copy a block to 
 - `about`: an array of paragraphs. The first one is shown darker, so make it your strongest.
 - `experience`: newest first. `href` is optional. Delete the whole array contents (`experience: [] as Experience[]`) to hide the section, for example if you're a student and want to lean on projects.
 - `skills`: groups of tools. Rename the groups however you like. Only list what you'd be comfortable being interviewed on.
+- `profiles`: your coding profiles. **Ratings update themselves**: when the site is built (and again at most once a day after that), `lib/cp.ts` pulls your current rank, rating and rating history from Codeforces, LeetCode and CodeChef, using the handle at the end of each `href`. The numbers you type here are only a backup, shown if a platform can't be reached, so keep them roughly current. The small line under each platform name is your rating over time, and the orange dot marks your peak.
 
 ---
 

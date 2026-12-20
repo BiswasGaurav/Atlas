@@ -6,8 +6,16 @@ import Marquee from "@/components/Marquee";
 import ScrollText from "@/components/ScrollText";
 import StackCards from "@/components/StackCards";
 import Media from "@/components/Media";
+import Sparkline from "@/components/Sparkline";
+import { getProfiles } from "@/lib/cp";
 
-export default function Home() {
+// Rebuild this page at most once a day so the coding stats stay current.
+export const revalidate = 86400;
+
+export default async function Home() {
+  const profiles = await getProfiles();
+  const anyLive = profiles.some((p) => p.live);
+
   return (
     <>
       {/* ── Hero ── */}
@@ -71,11 +79,14 @@ export default function Home() {
               <Media src={site.photo} alt={`Portrait of ${site.name}`} label="Your photo" tint="#c9b8a3" sizes="(max-width: 820px) 100vw, 40vw" />
             </Reveal>
 
-            {site.profiles.length > 0 && (
+            {profiles.length > 0 && (
               <Reveal className="cp" delay={120}>
                 <div className="cp-head">
                   <div>
-                    <span className="label">Coding profiles</span>
+                    <span className="label">
+                      Coding profiles
+                      {anyLive && <span className="cp-live" title="Pulled from each platform, refreshed daily"><i aria-hidden="true" />Live</span>}
+                    </span>
                     <h3 className="cp-title">Competitive <em>programming</em></h3>
                   </div>
                   <div className="cp-solved">
@@ -84,10 +95,13 @@ export default function Home() {
                   </div>
                 </div>
                 <ul className="cp-list">
-                  {site.profiles.map((c) => (
+                  {profiles.map((c) => (
                     <li key={c.platform}>
                       <a href={c.href} target="_blank" rel="noreferrer" className="cp-row">
-                        <span className="cp-platform">{c.platform}</span>
+                        <span className="cp-platform">
+                          {c.platform}
+                          <Sparkline values={c.history} label={`${c.platform} rating over ${c.history.length} contests`} />
+                        </span>
                         <span className="cp-rank">{c.rank}</span>
                         <span className="cp-rating">{c.rating}<small>{c.note}</small></span>
                         <span className="cp-arrow" aria-hidden="true">↗</span>
